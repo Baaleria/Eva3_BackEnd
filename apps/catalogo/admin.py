@@ -3,7 +3,7 @@ from .models import Categoria, Producto
 
 admin.site.site_header = "Valeria's Vanity - Panel de Control"
 admin.site.site_title = "Valeria's Vanity Admin"
-admin.site.index_title = "Gestión Operativa de Productos y Pedidos"
+admin.site.index_title = "Bienvenida al panel de Valeria's Vanity"
 
 
 @admin.register(Categoria)

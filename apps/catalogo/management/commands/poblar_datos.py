@@ -1,4 +1,4 @@
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, Permission, User
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
@@ -70,6 +70,20 @@ class Command(BaseCommand):
                 first_name='Clienta',
                 last_name='Demo',
             )
+
+        # Grupo con permisos de consulta del catálogo.
+        vendedores, _ = Group.objects.get_or_create(name='Vendedores')
+        permisos = Permission.objects.filter(
+            content_type__app_label='catalogo',
+            codename__in=['view_producto', 'view_categoria'],
+        )
+        vendedores.permissions.set(permisos)
+
+        cliente = User.objects.get(username='cliente')
+        cliente.is_staff = False
+        cliente.is_superuser = False
+        cliente.save(update_fields=['is_staff', 'is_superuser'])
+        cliente.groups.add(vendedores)
 
         self.stdout.write(
             self.style.SUCCESS('Datos cargados correctamente.')
