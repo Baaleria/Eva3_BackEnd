@@ -40,6 +40,40 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
  
+**Configuración de MySQL (AlwaysData) con `.env`**
+
+Antes de ejecutar las migraciones, crear la base MySQL y su usuario en AlwaysData. Copiar `.env.example` a `.env` en la raíz del proyecto, junto a `manage.py`. Si `.env` ya existe, conservarlo.
+
+Completar únicamente en `.env` estas variables con los datos propios:
+
+- `SECRET_KEY`: clave privada de Django.
+- `DEBUG`: `True` para desarrollo o `False` para desactivarlo.
+- `USE_PYMYSQL`: `1` para usar PyMySQL.
+- `MYSQL_DATABASE`: nombre de la base de datos.
+- `MYSQL_USER`: usuario con acceso a la base.
+- `MYSQL_PASSWORD`: contraseña de ese usuario.
+- `MYSQL_HOST`: servidor MySQL indicado por AlwaysData.
+- `MYSQL_PORT`: puerto indicado por AlwaysData, normalmente `3306`.
+
+No publicar `.env` ni escribir credenciales reales en otros archivos. `.env.example` contiene solo valores ficticios. `.env`, `db.sqlite3` y `datos_catalogo.json` están excluidos por `.gitignore`.
+
+Si se cambia una instalación que todavía usa SQLite, antes de cambiar la configuración respaldar el catálogo y conservar `db.sqlite3`:
+
+```bash
+python -X utf8 manage.py dumpdata catalogo -o datos_catalogo.json
+```
+
+Con MySQL configurado, ejecutar en este orden:
+
+```bash
+python manage.py check
+python manage.py migrate
+python manage.py loaddata datos_catalogo.json
+python manage.py poblar_datos
+```
+
+Omitir `loaddata` si no se creó el respaldo. `poblar_datos` restablece los productos de prueba y crea los usuarios y el grupo Vendedores. Si falla la conexión o la versión de la base, detenerse y revisar el error antes de continuar.
+
 **4. Crear la base de datos**
  
 ```bash
