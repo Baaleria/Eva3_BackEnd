@@ -10,5 +10,7 @@ urlpatterns = [
     path('crear/', views.crear, name='crear'),
     path('editar/<int:id>/', views.editar, name='editar'),
     path('gestion/eliminar/<int:id>/', views.eliminar, name='eliminar'),
+    path('api/productos/', views.lista_productos, name='api_lista'),
+    path('api/productos/<int:pk>', views.detalle_producto, name='api_detalle'),
     path('<slug:slug>/', views.detalle, name='detalle'),
 ]
