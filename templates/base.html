@@ -54,6 +54,8 @@
                         <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="{% url 'catalogo:gestion' %}"><i class="bi bi-boxes me-2"></i>Inventario</a></li>
                             <li><a class="dropdown-item" href="{% url 'catalogo:crear' %}"><i class="bi bi-plus-circle me-2"></i>Nuevo producto</a></li>
+                            <li><a class="dropdown-item" href="{% url 'catalogo:gestion_categorias' %}"><i class="bi bi-tags me-2"></i>Categorías</a></li>
+                            <li><a class="dropdown-item" href="{% url 'catalogo:crear_categoria' %}"><i class="bi bi-plus-circle me-2"></i>Nueva categoría</a></li>
                         </ul>
                     </li>
                     {% endif %}

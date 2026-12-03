@@ -13,5 +13,10 @@ urlpatterns = [
     path('api/productos/', views.lista_productos, name='api_lista'),
     path('api/productos/<int:pk>', views.detalle_producto, name='api_detalle'),
     path('consumo-api/', views.consumo_api, name='consumo_api'),
+    path('categorias/', views.gestion_categorias, name='gestion_categorias'),
+    path('categorias/crear/', views.crear_categoria, name='crear_categoria'),
+    path('categorias/editar/<int:id>/', views.editar_categoria, name='editar_categoria'),
+    path('categorias/desactivar/<int:id>/', views.desactivar_categoria, name='desactivar_categoria'),
+    path('categorias/eliminar/<int:id>/', views.eliminar_categoria, name='eliminar_categoria'),
     path('<slug:slug>/', views.detalle, name='detalle'),
 ]

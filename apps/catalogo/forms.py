@@ -1,5 +1,6 @@
 from django import forms
-from .models import Producto
+from django.utils.text import slugify
+from .models import Categoria, Producto
 
 
 class ProductoForm(forms.ModelForm):
@@ -36,3 +37,26 @@ class ProductoForm(forms.ModelForm):
         if precio is not None and precio <= 0:
             raise forms.ValidationError("El precio debe ser superior a 0 CLP.")
         return precio
+
+
+class CategoriaForm(forms.ModelForm):
+    class Meta:
+        model = Categoria
+        fields = ['nombre', 'descripcion', 'activo']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
+            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'activo': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+    def clean_nombre(self):
+        nombre = ' '.join(self.cleaned_data['nombre'].split())
+        categorias = Categoria.objects.exclude(pk=self.instance.pk)
+        if categorias.filter(nombre__iexact=nombre).exists():
+            raise forms.ValidationError('Ya existe una categoría con este nombre.')
+        slug = slugify(nombre)
+        if not slug:
+            raise forms.ValidationError('El nombre debe contener letras o números para generar el slug.')
+        if categorias.filter(slug=slug).exists():
+            raise forms.ValidationError('Este nombre genera un slug que ya usa otra categoría.')
+        return nombre

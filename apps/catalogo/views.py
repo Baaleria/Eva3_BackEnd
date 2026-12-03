@@ -1,14 +1,16 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 
-from .forms import ProductoForm
+from .forms import CategoriaForm, ProductoForm
 from .models import Categoria, Producto
 from .serializers import ProductoSerializer
 
@@ -171,3 +173,71 @@ def detalle_producto(request, pk):
 
 def consumo_api(request):
     return render(request, 'catalogo/api_productos.html')
+
+
+@login_required
+@user_passes_test(es_administrador, login_url='catalogo:lista')
+def gestion_categorias(request):
+    categorias = Categoria.objects.annotate(total_productos=Count('productos'))
+    return render(request, 'catalogo/gestion_categorias.html', {'categorias': categorias})
+
+
+@login_required
+@user_passes_test(es_administrador, login_url='catalogo:lista')
+def crear_categoria(request):
+    if request.method == 'POST':
+        form = CategoriaForm(request.POST)
+        if form.is_valid():
+            categoria = form.save()
+            messages.success(request, f'Categoría "{categoria.nombre}" creada correctamente.')
+            return redirect('catalogo:gestion_categorias')
+    else:
+        form = CategoriaForm()
+    return render(request, 'catalogo/categoria_form.html', {
+        'form': form,
+        'titulo': 'Nueva categoría',
+    })
+
+
+@login_required
+@user_passes_test(es_administrador, login_url='catalogo:lista')
+def editar_categoria(request, id):
+    categoria = get_object_or_404(Categoria, id=id)
+    if request.method == 'POST':
+        form = CategoriaForm(request.POST, instance=categoria)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Categoría "{categoria.nombre}" actualizada correctamente.')
+            return redirect('catalogo:gestion_categorias')
+    else:
+        form = CategoriaForm(instance=categoria)
+    return render(request, 'catalogo/categoria_form.html', {
+        'form': form,
+        'titulo': 'Editar categoría',
+    })
+
+
+@login_required
+@user_passes_test(es_administrador, login_url='catalogo:lista')
+@require_POST
+def desactivar_categoria(request, id):
+    categoria = get_object_or_404(Categoria, id=id)
+    categoria.activo = False
+    categoria.save(update_fields=['activo'])
+    messages.success(request, f'Categoría "{categoria.nombre}" desactivada. Puedes reactivarla desde editar.')
+    return redirect('catalogo:gestion_categorias')
+
+
+@login_required
+@user_passes_test(es_administrador, login_url='catalogo:lista')
+def eliminar_categoria(request, id):
+    categoria = get_object_or_404(Categoria, id=id)
+    if request.method == 'POST':
+        nombre = categoria.nombre
+        try:
+            categoria.delete()
+            messages.success(request, f'Categoría "{nombre}" eliminada correctamente.')
+        except ProtectedError:
+            messages.error(request, 'No se puede eliminar la categoría porque tiene productos asociados. Puedes desactivarla desde la gestión de categorías.')
+        return redirect('catalogo:gestion_categorias')
+    return render(request, 'catalogo/conf_eliminar_categoria.html', {'categoria': categoria})
