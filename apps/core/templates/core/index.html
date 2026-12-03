@@ -129,4 +129,60 @@
         {% endfor %}
     </div>
 </section>
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h3 mb-0">Productos disponibles</h2>
+        <button id="btnCargarProductos" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-arrow-clockwise me-1"></i>Cargar desde API
+        </button>
+    </div>
+    <div id="tablaProductos" class="d-none">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Marca</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpoTabla"></tbody>
+            </table>
+        </div>
+    </div>
+    <div id="mensajeError" class="d-none alert alert-danger"></div>
+</section>
+
+<script>
+document.getElementById('btnCargarProductos').addEventListener('click', function () {
+    fetch('/catalogo/api/productos/', { credentials: 'omit' })
+        .then(function(r) { return r.json(); })
+        .then(function(datos) {
+            var tbody = document.getElementById('cuerpoTabla');
+            tbody.innerHTML = '';
+            datos.forEach(function(p) {
+                var tr = document.createElement('tr');
+                var celdas = [p.codigo, p.nombre, p.marca,
+                              '$' + Number(p.precio).toLocaleString('es-CL'),
+                              p.stock, p.estado];
+                celdas.forEach(function(val) {
+                    var td = document.createElement('td');
+                    td.textContent = val !== null && val !== undefined ? val : '-';
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+            document.getElementById('tablaProductos').classList.remove('d-none');
+            document.getElementById('mensajeError').classList.add('d-none');
+        })
+        .catch(function() {
+            var err = document.getElementById('mensajeError');
+            err.textContent = 'No se pudo cargar la API.';
+            err.classList.remove('d-none');
+        });
+});
+</script>
 {% endblock %}

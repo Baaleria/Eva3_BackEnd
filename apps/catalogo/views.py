@@ -171,8 +171,19 @@ def detalle_producto(request, pk):
     return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@api_view(['GET'])
+def auditoria_stock(request):
+    productos = Producto.objects.filter(activo=True).order_by('stock')
+    serializer = ProductoSerializer(productos, many=True)
+    return Response(serializer.data)
+
+
 def consumo_api(request):
     return render(request, 'catalogo/api_productos.html')
+
+
+def vista_auditoria_stock(request):
+    return render(request, 'catalogo/auditoria_stock.html', {})
 
 
 @login_required

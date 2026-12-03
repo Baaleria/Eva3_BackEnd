@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Auditoría de Stock | Valeria's Vanity{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Auditoría de Stock</h1>
+
+<button id="cargar-stock" class="btn btn-primary mb-3" type="button">Cargar productos con bajo stock</button>
+<p id="mensaje-stock" role="status"></p>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Código</th>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Marca</th>
+                    <th scope="col">Precio</th>
+                    <th scope="col">Stock</th>
+                    <th scope="col">Estado</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-stock"></tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const botonStock = document.getElementById('cargar-stock');
+    const mensajeStock = document.getElementById('mensaje-stock');
+    const tablaStock = document.getElementById('tabla-stock');
+
+    botonStock.addEventListener('click', async function() {
+        botonStock.disabled = true;
+        tablaStock.textContent = '';
+        mensajeStock.textContent = 'Cargando productos...';
+        try {
+            const respuesta = await fetch('/catalogo/api/auditoria-stock/', {
+                method: 'GET',
+                credentials: 'omit'
+            });
+            if (respuesta.status === 401) {
+                mensajeStock.textContent = 'Acceso no autorizado (401).';
+                return;
+            }
+            if (!respuesta.ok) {
+                mensajeStock.textContent = 'No se pudieron cargar los productos. Error HTTP ' + respuesta.status + '.';
+                return;
+            }
+            const productos = await respuesta.json();
+            for (const producto of productos) {
+                const fila = document.createElement('tr');
+                for (const campo of ['codigo', 'nombre', 'marca', 'precio', 'stock', 'estado']) {
+                    const celda = document.createElement('td');
+                    celda.textContent = producto[campo];
+                    fila.appendChild(celda);
+                }
+                tablaStock.appendChild(fila);
+            }
+            mensajeStock.textContent = productos.length ? 'Productos cargados de menor a mayor stock.' : 'No hay productos disponibles.';
+        } catch (error) {
+            mensajeStock.textContent = 'No se pudieron cargar los productos. Revisa la conexión y la respuesta del servidor.';
+        } finally {
+            botonStock.disabled = false;
+        }
+    });
+</script>
+{% endblock %}
