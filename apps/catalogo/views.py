@@ -167,3 +167,7 @@ def detalle_producto(request, pk):
 
     producto.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def consumo_api(request):
+    return render(request, 'catalogo/api_productos.html')

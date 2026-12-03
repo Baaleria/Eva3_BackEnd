@@ -75,6 +75,87 @@ También se puede crear una cuenta nueva desde **Registro**, que queda con rol C
  
 ---
 
+## API REST y JWT
+
+Con el servidor iniciado, las rutas usan como base `http://127.0.0.1:8000`.
+
+### Endpoints
+
+| Método | Ruta | Función |
+|---|---|---|
+| GET | `/catalogo/api/productos/` | Lista todos los productos. |
+| POST | `/catalogo/api/productos/` | Crea un producto y responde 201. |
+| GET | `/catalogo/api/productos/<pk>` | Consulta un producto por su ID. |
+| PUT | `/catalogo/api/productos/<pk>` | Actualiza un producto. |
+| DELETE | `/catalogo/api/productos/<pk>` | Elimina un producto y responde 204. |
+| POST | `/api/token/` | Obtiene los tokens `access` y `refresh`. |
+| POST | `/api/token/refresh/` | Obtiene un nuevo `access` usando el `refresh`. |
+| GET | `/api-auth/login/` | Formulario de inicio de sesión de DRF. |
+| POST | `/api-auth/logout/` | Cierra la sesión de DRF. |
+
+La ruta de detalle del producto no lleva barra final. Si el producto no existe, responde 404. Los datos inválidos en POST y PUT responden 400 con los errores de validación.
+
+### Obtener y usar el token
+
+Enviar un POST a `/api/token/` con el encabezado `Content-Type: application/json` y estas credenciales de prueba:
+
+```json
+{
+  "username": "cliente",
+  "password": "Cliente12345!"
+}
+```
+
+La respuesta incluye `access` y `refresh`. Para usar el token de acceso, agregar este encabezado a la petición:
+
+```http
+Authorization: Bearer <access>
+```
+
+Para renovar el acceso, enviar un POST a `/api/token/refresh/` con `Content-Type: application/json` y este cuerpo:
+
+```json
+{
+  "refresh": "<refresh>"
+}
+```
+
+En esta etapa la API permite peticiones sin token. JWT está configurado, pero las vistas no usan `IsAuthenticated` ni permisos por grupo.
+
+### JSON de ejemplo para POST y PUT
+
+Enviar a `/catalogo/api/productos/` con POST o a `/catalogo/api/productos/<pk>` con PUT, usando `Content-Type: application/json`:
+
+```json
+{
+  "codigo": "API-001",
+  "nombre": "Crema facial de prueba",
+  "categoria": 1,
+  "marca": "Marca de prueba",
+  "contenido": "50ml",
+  "descripcion": "Crema hidratante de prueba",
+  "precio": 5990,
+  "stock": 10,
+  "estado": "DISP",
+  "destacado": false,
+  "activo": true
+}
+```
+
+Usar el ID de una categoría existente. Al crear, elegir un código que no esté ocupado. Al editar con PUT, enviar todos los campos obligatorios. El serializer elimina espacios del código, lo convierte a mayúsculas y comprueba su unicidad, excluyendo el propio producto al editar. El precio debe ser mayor que 0. El `slug` es de solo lectura y se genera desde el modelo.
+
+### Página que consume la API
+
+Abrir `/catalogo/consumo-api/`. El botón **Cargar productos** hace GET a la API y muestra código, nombre, marca, precio y stock. El formulario de usuario y contraseña es opcional: obtiene un token y guarda únicamente el `access` en una variable de JavaScript, que se pierde al recargar la página.
+
+Ambos `fetch` usan `credentials: 'omit'`. Si existe un token, la consulta envía `Authorization: Bearer <access>`. Los datos de la tabla se insertan con `textContent` y se muestran mensajes ante errores 401 u otros errores.
+
+### Grupo Vendedores
+
+El comando `python manage.py poblar_datos` crea o reutiliza el grupo **Vendedores**, le asigna únicamente `view_producto` y `view_categoria`, y agrega al usuario `cliente`. Este usuario no es staff ni superusuario. El comando puede repetirse sin duplicar el grupo; también restablece los productos de prueba.
+
+Los permisos del grupo están registrados en Django; las vistas actuales de la API todavía no los aplican.
+
 ## Bitácora de prompts
 
 **Herramienta utilizada:** Claude y Chatgpt
