@@ -8,6 +8,8 @@ from django.views.decorators.http import require_POST
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import permission_classes
 
 
 from .forms import CategoriaForm, ProductoForm
@@ -139,6 +141,7 @@ def eliminar(request, id):
 
 
 @api_view(['GET', 'POST'])
+#@permission_classes([IsAuthenticated])
 def lista_productos(request):
     if request.method == 'GET':
         productos = Producto.objects.all()
@@ -153,6 +156,7 @@ def lista_productos(request):
 
 
 @api_view(['GET', 'PUT', 'DELETE'])
+#@permission_classes([IsAuthenticated])
 def detalle_producto(request, pk):
     producto = get_object_or_404(Producto, pk=pk)
 
